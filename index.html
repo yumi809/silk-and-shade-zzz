@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Silk &amp; Shade: ZZZ</title>
+<meta name="description" content="Pet Manato, Lighter, Wise: press and hold.">
+<meta property="og:title" content="Silk &amp; Shade: pet Manato, Lighter, Wise and more">
+<meta property="og:description" content="Headpats, 360° turns, capes to tug. Opens right away, nothing to download.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://yumi809.github.io/silk-and-shade-zzz/">
+<meta property="og:image" content="https://yumi809.github.io/silk-and-shade-zzz/Manato/poster.jpg">
+<link rel="icon" href="Manato/icon.jpg"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="app-192.png">
+<meta name="theme-color" content="#0d1b26">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1b26;color:#fff;font:16px/1.35 "Segoe UI",system-ui,Roboto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#back{position:fixed;inset:0;background:center var(--lift,0)/auto calc(100dvh*var(--zoom,1)) no-repeat;transform-origin:50% calc(var(--lift,0dvh) + 28dvh*var(--zoom,1));transform:translateY(var(--pan,0px)) scale(var(--near,1));transition:opacity .35s,transform .45s}
+/* The clips are portrait; on a wide screen their sides melt into the backdrop. */
+#stage{position:fixed;top:var(--lift,0);left:50%;transform-origin:50% 28%;transform:translate(-50%,var(--pan,0px)) scale(var(--near,1));transition:transform .45s;height:calc(100dvh*var(--zoom,1));aspect-ratio:9/16}
+#pad{position:fixed;inset:0;touch-action:none;cursor:grab}#pad:active{cursor:grabbing}
+/* Under the fingers it follows at once. */
+.pinch #back,.pinch #stage{transition:none}
+#stage .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+#stage .layer.on,.screen.on{opacity:1}
+/* What is seen of him, drawn dot for dot; the nearness is moved by the page itself then. */
+.screen{position:fixed;opacity:0;pointer-events:none}.coded :is(#stage,#back){transition:none}
+/* On a phone he fills the screen: nothing is drawn behind him. */
+.full #back{display:none}#stage.live #poster{visibility:hidden}
+.wide{--zoom:1.24;--lift:-7dvh}
+.wide #stage{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+#poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.heart{position:absolute;width:26px;height:24px;margin:-12px 0 0 -13px;fill:#ff6f9f;animation:up 1.5s ease-out forwards}
+@keyframes up{0%{transform:scale(.3);opacity:0}18%{transform:scale(1);opacity:1}100%{transform:translate(var(--x),-120px) scale(.8);opacity:0}}
+.ring{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid #fff9;animation:ring .5s ease-out forwards}
+@keyframes ring{from{transform:scale(.3);opacity:.9}to{transform:scale(1.15);opacity:0}}
+#say{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + var(--roster,120px));transform:translateX(-50%);width:max-content;max-width:min(88vw,460px);text-align:center;font-size:clamp(17px,2.4vh,23px);font-weight:600;text-wrap:balance;text-shadow:0 1px 3px #000c,0 0 14px #0009;opacity:0;transition:opacity .3s;pointer-events:none}
+#say.on{opacity:1}
+#top{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#top>*{pointer-events:auto}
+#games{display:flex;width:max-content;white-space:nowrap;gap:2px;padding:3px;border-radius:18px;background:#0a121bb3}#games :is(button,a){display:flex;align-items:center;height:30px;padding:0 14px;text-decoration:none;border:0;border-radius:15px;background:none;color:#fffc;font:600 14px/1 "Segoe UI",system-ui,Roboto,sans-serif;cursor:pointer}#games [aria-pressed=true],#games [aria-current]{background:#ffffff2e;color:#fff}
+#roster{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:calc(100vw - 16px);padding:8px 10px;border-radius:26px;background:#0a121bb3}
+#roster button{width:48px;height:48px;padding:0;border:2px solid #ffffff38;border-radius:50%;background:#1a2733 center/cover;cursor:pointer}
+#roster button[hidden],#games[hidden]{display:none}#roster button[aria-pressed=true]{border-color:var(--tint,#ffd98f);box-shadow:0 0 0 2px var(--tint,#ffd98f)}
+/* One row that scrolls under the finger: two rows would cover his head. */
+@media(max-width:600px){#roster{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain}#roster::-webkit-scrollbar{display:none}#roster button{flex:none}}
+#bar{position:fixed;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:2px;max-width:calc(100vw - 8px);padding:5px;border-radius:22px;background:#0a121bcc}
+#bar button{width:58px;height:54px;padding:0;border:0;border-radius:17px;background:none;color:#fff;font:600 11.5px/1 "Segoe UI",system-ui,Roboto,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex:0 1 auto;min-width:0}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bar button:hover{background:#ffffff1f}#bar button[aria-expanded=true]{background:var(--tint,#ffd98f);color:#10202c}
+#menu{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 72px);left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;width:max-content;max-width:min(calc(100vw - 16px),440px);padding:10px;border-radius:24px;background:#0a121be0}
+#menu[hidden]{display:none}
+#menu button{min-height:44px;padding:0 16px;border:0;border-radius:18px;background:#ffffff1f;color:#fff;font:600 15px/1 "Segoe UI",system-ui,Roboto,sans-serif;cursor:pointer}
+#menu button:hover{background:#ffffff33}#menu button[aria-pressed=true]{background:var(--tint,#ffd98f);color:#10202c}
+#menu label{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 6px;font-size:15px}
+#menu label b{flex:0 0 96px;font-weight:600}#menu label i{flex:0 0 50px;text-align:right;font-style:normal;font-variant-numeric:tabular-nums}
+#menu input{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--tint,#ffd98f);touch-action:none;cursor:pointer}
+#menu button.busy,#panel button.busy{background-image:linear-gradient(100deg,#fff0 30%,#ffffff59 50%,#fff0 70%);background-size:220% 100%;animation:busy 1s linear infinite}@keyframes busy{from{background-position:160% 0}to{background-position:-60% 0}}
+#menu button:disabled,#panel button:disabled{opacity:.45}
+.calm :is(#fx,#stars){display:none}
+#menu p{margin:4px 8px;font-size:14px;max-width:340px;text-align:center}
+#menu button.dot{width:44px;padding:0;border:3px solid #ffffff30}#menu button.dot[aria-pressed=true]{border-color:#fff}
+.side{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 76px);display:flex;flex-direction:column;gap:7px}
+.side button,.side a{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;border:0;border-radius:22px;background:#0a121bb3;color:#fff;font:600 14px/1 "Segoe UI",system-ui,Roboto,sans-serif;text-decoration:none;cursor:pointer}
+.side button:hover,.side a:hover{background:#0a121b}.side button[aria-pressed=true]{background:var(--tint,#ffd98f);color:#10202c}
+#links{left:8px}#tools{right:8px}#git svg,#wallp svg,#tg svg{width:22px;height:22px}#git svg,#tg svg{fill:#fff}#git span,#wallp span{display:none}
+/* The author's number in Genshin: seen at once, copied by a tap. */
+#uid{flex-direction:column;align-items:flex-start;gap:4px;padding:0 14px;white-space:nowrap}#uid[hidden]{display:none}
+#uid small{font-size:11px;font-weight:600;opacity:.8}#uid b{font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#links{align-items:flex-start}
+body:not(.wide) #menu:not([hidden])~.side{display:none}
+.wide #menu{left:20px;bottom:auto;top:50%;transform:translateY(-50%);width:360px;max-width:26vw}
+.wide #tools{right:16px;bottom:auto;top:50%;transform:translateY(-50%)}
+.wide #links{left:auto;right:16px;bottom:auto;top:16px;flex-direction:row}.wide #git,.wide #wallp{padding:0 16px}.wide #git span,.wide #wallp span{display:inline}
+.wide #uid{position:absolute;right:0;top:calc(100% + 7px)}
+#panel{display:none}
+.desk #bar,.desk #menu{display:none}
+.desk #panel{display:block;position:fixed;left:16px;top:16px;width:330px;max-height:calc(100dvh - 32px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent;padding:6px 16px 14px;border-radius:24px;background:#0a121bd9}
+#panel h2{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:15px;font-weight:600;color:var(--tint,#ffd98f)}#panel h2 svg{width:19px;height:19px}
+#panel section div{display:flex;flex-wrap:wrap;gap:6px}
+#panel button{min-height:36px;padding:0 13px;border:0;border-radius:14px;background:#ffffff1f;color:#fff;font:600 14px/1 "Segoe UI",system-ui,Roboto,sans-serif;cursor:pointer}
+#panel button:hover{background:#ffffff38}#panel button[aria-pressed=true]{background:var(--tint,#ffd98f);color:#10202c}
+#panel button.dot{width:36px;padding:0;border:3px solid #ffffff30}#panel button.dot[aria-pressed=true]{border-color:#fff}
+#panel label{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;font-size:14px}#panel label b{flex:0 0 72px;font-weight:600}#panel label i{flex:0 0 44px;text-align:right;font-style:normal;font-variant-numeric:tabular-nums}
+#panel input{flex:1;min-width:0;height:28px;margin:0;accent-color:var(--tint,#ffd98f);cursor:pointer}
+#panel p{margin:2px 0;font-size:13px;line-height:1.45;opacity:.8}
+/* Light and colour lie over the picture and cost nothing until they are used. */
+#hue,#tone,#glow{position:fixed;inset:0;pointer-events:none}
+#hue{mix-blend-mode:color;transform-origin:50% calc(var(--lift,0dvh) + 28dvh*var(--zoom,1));transform:translateY(var(--pan,0px)) scale(var(--near,1))}
+#tone{mix-blend-mode:multiply}#glow{mix-blend-mode:color-dodge}
+#stars{position:fixed;inset:0;pointer-events:none}
+#stars canvas{position:absolute;inset:0;width:100%;height:100%;animation:blink 2.4s ease-in-out infinite alternate;will-change:opacity}
+#stars canvas+canvas{animation-duration:3.3s;animation-delay:-1s}#stars canvas+canvas+canvas{animation-duration:4.1s;animation-delay:-2s}
+@keyframes blink{from{opacity:.12}to{opacity:.95}}
+#hue[hidden],#tone[hidden],#glow[hidden],#stars[hidden]{display:none}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#love[hidden]{display:none!important}
+#love{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 76px);left:50%;transform:translateX(-50%);display:flex;gap:5px;pointer-events:none}
+#love svg{width:20px;height:18px;fill:#ffffff40;transition:fill .4s}#love svg.on{fill:#ff6f9f}
+#wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:18px;background:#0a121bcc;opacity:0;transition:opacity .2s .25s;pointer-events:none}
+#wait.on{opacity:1}
+/* ?wall: a live wallpaper, nothing but him. The eye hides the menus the same way. */
+.wall #top,.wall #bar,.wall #menu,.wall #panel,.wall #love,.wall .side,.bare #top,.bare #bar,.bare #menu,.bare #panel,.bare #love,.bare #links,.bare #tools button:not(#eye){display:none}
+.bare #eye{opacity:.45}
+@media(max-height:560px){#games{display:none}#roster button{width:36px;height:36px}#love{display:none}.side{gap:4px}.side button,.side a{height:38px}}
+/* The row of portraits has grown: it stays between the menu and the buttons, whatever the width. */
+@media(max-width:1880px){.desk #top{left:calc(50% + 66px)}.desk #roster{gap:6px;max-width:calc(100vw - 575px)}.desk #roster button{width:40px;height:40px}.desk :is(#git,#wallp){padding:0 10px}.desk :is(#git,#wallp) span{display:none}}
+.wide:not(.desk) #top{left:8px;transform:none;align-items:flex-start}.wide:not(.desk) #roster{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain;max-width:calc(100vw - 230px)}.wide:not(.desk) #roster::-webkit-scrollbar{display:none}.wide:not(.desk) #roster button{flex:none}
+.wide:not(.desk) :is(#git,#wallp){padding:0 10px}.wide:not(.desk) :is(#git,#wallp) span{display:none}.wide:not(.desk) #uid{right:51px}
+</style>
+</head>
+<body>
+<div id="back"></div>
+<div id="stage"><img id="poster" alt=""></div>
+<div id="hue" hidden></div><div id="stars" hidden></div><div id="tone" hidden></div><div id="glow" hidden></div>
+<div id="pad"></div>
+<div id="fx"></div>
+<div id="say" role="status"></div>
+<div id="top"><div id="games"></div><nav id="roster"></nav></div>
+<div id="love"></div>
+<div id="menu" hidden></div>
+<aside id="panel"></aside>
+<div id="bar"></div>
+<div id="tools" class="side"></div>
+<div id="links" class="side"><button id="uid" hidden><small></small><b></b></button><button id="lang"></button><a id="wallp" href="../silk-and-shade-manato/wallpapers.html" target="_blank" rel="noopener" aria-label="Wallpapers"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/></svg><span>Wallpapers</span></a>
+<a id="git" href="https://github.com/yumi809/silk-and-shade-zzz" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.4.070.550-.170.550-.380 0-.190-.010-.820-.010-1.490-2.010.370-2.530-.490-2.690-.940-.090-.230-.480-.940-.820-1.130-.280-.150-.680-.520-.010-.530.630-.010 1.080.580 1.230.820.720 1.210 1.870.870 2.330.660.070-.520.280-.870.510-1.070-1.780-.2-3.640-.890-3.640-3.950 0-.870.310-1.590.820-2.150-.080-.2-.360-1.020.080-2.120 0 0 .670-.210 2.200.820.640-.180 1.320-.270 2-.270s1.360.090 2 .270c1.530-1.040 2.200-.820 2.200-.820.440 1.100.160 1.920.080 2.120.510.560.820 1.270.820 2.150 0 3.070-1.870 3.750-3.650 3.950.290.250.540.730.540 1.480 0 1.070-.010 1.930-.010 2.200 0 .210.150.460.550.380A8.010 8.010 0 0 0 16 8c0-4.420-3.580-8-8-8"/></svg><span>GitHub</span></a><a id="tg" href="https://t.me/mirou_miu_miu" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram: @mirou_miu_miu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.900 4.300 18.700 19.600c-.240 1.080-.880 1.340-1.780.840l-4.920-3.630-2.370 2.290c-.260.260-.480.480-.990.480l.350-5.010L18.110 6.330c.400-.350-.090-.550-.610-.200L6.230 13.220 1.370 11.700c-1.050-.330-1.070-1.050.220-1.560L20.560 2.830c.880-.330 1.650.200 1.340 1.470z"/></svg></a></div>
+<div id="wait"></div>
+<script src="screen.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),stage=$('stage'),query=new URLSearchParams(location.search);
+const TEXT={ru:{pose:'Позы',mood:'Лицо',game:'Игры',wear:'Одежда',round:'360°',light:'Свет',scene:'Фон',near:'Ближе',far:'Дальше',
+  sound:'Музыка',photo:'Снимок',pause:'Пауза',play:'Продолжить',reset:'Вернуть как было',hide:'Скрыть меню',show:'Показать меню',whirl:'Крутить',stop:'Стоп',face:'Лицом',left:'Левый бок',back:'Спиной',right:'Правый бок',angle:'Поворот',
+  time:'Время',from:'Откуда',power:'Яркость',bloom:'Сияние',plain:'Как было',music:'Музыка',luck:'Сюрприз',parade:'Показ',stars:'Звёзды',keys:'Мышка: тяни рядом с ним, чтобы повернуть; колесо приближает. Клавиши: ← → поворот, + − ближе и дальше, пробел пауза.',video:'Графика',q_auto:'Авто',q_high:'Высокое',q_mid:'Среднее',q_eco:'Экономное',q_now:'Сейчас',q_close:'крупный план',fps:'к/с',q_tell:{auto:'Само подбирает качество под устройство и интернет.',high:'Самая чёткая картинка, больше трафика.',mid:'Чёткая картинка, батарея садится медленнее.',eco:'Для слабого телефона и медленного интернета.'},effects:'Сердечки и блеск',fan:'Фанатская страница. Персонажи © HoYoverse',soon:'Эта одежда ещё готовится.',whole:'У него ничего не снимается: одежда цельная.',noturn:'В этой позе он не поворачивается.',
+  wings:'Сложить крылья',wingsOn:'Расправить крылья',folded:'Так легче обнять.',coatOn:'Надеть плащ',gear:'Снять снаряжение',gearOn:'Надеть снаряжение',off:'Фух. Значит, смена окончена?',jacketOn:'Надеть куртку',tankOn:'Надеть майку',shortsOn:'Надеть брюки',friend:'В друзья · Европа',copied:'UID скопирован! Добавляй меня в друзья в Genshin, сервер Европа',uncopied:'Мой UID в Genshin: 783552377, сервер Европа',saved:'Снимок сохранён',
+  said:{coat:'Да, жарковато стало.',tank:'Э-эй, не пялься...',shorts:'Шорты? Для пробежки самое то.',full:'Всё, я готов.'},lang:'EN',wait:'Идёт к тебе…',fail:'Не загрузилось. Проверь интернет и нажми ещё раз.',hello:'Нажми на него и держи. Проведи рядом, и он повернётся',
+  arms:'Скрестить руки',heart:'Рука на сердце',armsOn:'Скрестить руки',heartOn:'Рука на сердце',sit:'Сесть',stand:'Встать',spin:'Повернуться',smile:'Улыбка',smirk:'Ухмылка',shy:'Смущение',wow:'Удивление',angry:'Злость',wink:'Подмигнуть',
+  praise:'Похвалить',hold:'Взять за руку',wave:'Помахать',five:'Дай пять',tickle:'Щекотка',wag:'Вилять хвостом',full:'Одеться',coat:'Снять плащ',jacket:'Снять куртку',tank:'Снять майку',shorts:'Надеть шорты'},
+ en:{pose:'Poses',mood:'Face',game:'Play',wear:'Outfit',round:'360°',light:'Light',scene:'Scene',near:'Closer',far:'Farther',
+  sound:'Music',photo:'Photo',pause:'Pause',play:'Resume',reset:'Reset',hide:'Hide the menu',show:'Show the menu',whirl:'Spin',stop:'Stop',face:'Front',left:'Left side',back:'Back',right:'Right side',angle:'Turn',
+  time:'Time',from:'Direction',power:'Brightness',bloom:'Glow',plain:'As it was',music:'Music',luck:'Surprise me',parade:'Show',stars:'Stars',keys:'Mouse: drag beside him to turn, wheel to zoom. Keys: ← → turn, + − zoom, space pause.',video:'Graphics',q_auto:'Auto',q_high:'High',q_mid:'Medium',q_eco:'Data saver',q_now:'Now',q_close:'close-up',fps:'fps',q_tell:{auto:'Fits the quality to your device and connection.',high:'The sharpest picture, uses more data.',mid:'A clear picture, easier on the battery.',eco:'For a weak phone or a slow connection.'},effects:'Hearts and sparkle',fan:'A fan page. Characters © HoYoverse',soon:'This outfit is on its way.',whole:'Nothing comes off: his outfit is one piece.',noturn:'He does not turn in this pose.',
+  wings:'Fold the wings',wingsOn:'Spread the wings',folded:'Easier to hug this way.',coatOn:'Put the cape on',gear:'Put the gear away',gearOn:'Gear up',off:'Phew. So I am off duty now?',jacketOn:'Put the jacket on',tankOn:'Put the shirt on',shortsOn:'Put the trousers on',friend:'Add me · Europe',copied:'UID copied! Add me as a friend in Genshin, Europe server',uncopied:'My Genshin UID: 783552377, Europe server',saved:'Photo saved',
+  said:{coat:'Yeah, it was getting hot.',tank:"H-hey, don't stare...",shorts:'Shorts? Good for a run.',full:'All set.'},lang:'RU',wait:'On his way…',fail:'Could not load. Check the connection and tap again.',hello:'Tap him and hold. Swipe beside him to turn him',
+  arms:'Cross arms',heart:'Hand on heart',armsOn:'Cross arms',heartOn:'Hand on heart',sit:'Sit down',stand:'Stand up',spin:'Turn around',smile:'Smile',smirk:'Smirk',shy:'Shy',wow:'Surprised',angry:'Angry',wink:'Wink',
+  praise:'Praise',hold:'Hold hands',wave:'Wave',five:'High five',tickle:'Tickle',wag:'Wag the tail',full:'Dress up',coat:'Take the cape off',jacket:'Take the jacket off',tank:'Take the shirt off',shorts:'Put shorts on'}};
+const ICON={video:'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',hd:'M3 6h18v12H3zM7 9.500v5M11 9.500v5M7 12h4M14 9.500v5h1.500a2.500 2.500 0 0 0 0-5z',wear:'M9 3 4 6 2 11l4 1v9h12v-9l4-1-2-5-5-3a3 3 0 0 1-6 0z',pose:'M12 7a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM5 11l7-1 7 1M12 10v6M12 16l-3.500 6M12 16l3.500 6',mood:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14.500c2 2.600 6 2.600 8 0M9 9.500v.5M15 9.500v.5',dice:'M5 5h14v14H5zM9 9v.1M15 9v.1M12 12v.1M9 15v.1M15 15v.1',game:'M12 20C6 15.500 3 12.500 3 9a4.600 4.600 0 0 1 9-1.500A4.600 4.600 0 0 1 21 9c0 3.500-3 6.500-9 11z',round:'M21 12c0 2.500-4 4.500-9 4.500S3 14.500 3 12s4-4.500 9-4.500c2.600 0 5 .6 6.600 1.500M19 5v4.200h-4.200',light:'M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600 19 19M19 5l-1.400 1.400M6.400 17.600 5 19',scene:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15.500 9v.1',
+  sound:'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',mute:'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5',photo:'M3 7.500h4L8.500 5h7L17 7.500h4V19H3zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z',pause:'M8.500 5v14M15.500 5v14',play:'M8 5l11 7-11 7z',near:'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500 21 21M10.500 7.800v5.400M7.800 10.500h5.400',far:'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500 21 21M7.800 10.500h5.400',reset:'M4 5v5h5M4.600 10a8 8 0 1 1-.4 4',eye:'M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'};
+const icon=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const MENU={pose:['stand','sit','armsOn','heartOn','arms','heart','spin'],mood:['smile','smirk','shy','wow','angry','wink'],game:['own','hold','praise','wave','five','tickle','wag'],wear:['full','coat','tank','shorts']};
+const HEART='<svg viewBox="0 0 26 24"><path d="M13 23C5 16.500 1 12.500 1 7.500A6.200 6.200 0 0 1 13 5a6.200 6.200 0 0 1 12 2.500c0 5-4 9-12 15.500z"/></svg>';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+// Russian where people read it (the language of the browser knows the region), English for the rest of the world.
+let lang=query.has('en')?'en':query.has('ru')?'ru':store.get('lang')||(/^(ru|be|uk|kk|ky|uz|tg|hy)\b/i.test(navigator.language||'')?'ru':'en');
+const t=k=>TEXT[lang][k];
+// The films. l: 1440p at 60 for a computer. m: Full HD for phones, and n, the close film: only his upper body, which is
+// all a phone shows when he is near, so a face stays sharp and the decoder has less to do than for the whole man.
+// Every second picture of m and n may be left out: one film for 60 and for 30. s: old films, for whom nothing newer is there.
+const link=navigator.connection||{},phone=matchMedia('(pointer:coarse)').matches;
+let coded=false,sharp=false,tired='',part='m',wish=query.has('low')?'eco':query.has('high')?'high':{light:'eco',sharp:'high'}[store.get('quality')]||store.get('quality')||'auto',slow=!!link.saveData;
+const choose=()=>phone||wish==='mid'||wish==='eco'?'m':wish==='high'?'l':tired||'l';
+const film_=canDecode().then(async yes=>{coded=yes&&!query.has('video');sharp=coded&&await canDecode('avc1.640028',1080,1920);part=choose();layers()});
+let heroes=[],hero,set,held=null,busy=0,calls=0;
+const cache=new Map(),WHOLE=[0,0,1,1];
+
+// ---- the player: one looping idle clip and two that take turns on top ----
+let show_=null;
+function layer(z){
+  const v=document.createElement('video');
+  v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.disablePictureInPicture=true;v.preload='auto';
+  v.className='layer';v.style.zIndex=z;stage.append(v);return v;
+}
+let idle,pair,turn;   // turn is the slow round the finger winds back and forth
+function layers(){
+  if(coded){show_=theatre($('stage'),()=>location.replace(location.pathname+'?video'+location.hash),phone);document.body.classList.add('coded');pace()}
+  const one=z=>coded?show_.part():layer(z);
+  idle=one(1);pair=[one(2),one(3)];turn=one(4);idle.loop=turn.round=true;turn.addEventListener('seeked',scrub);
+}
+let top_=null;
+
+const copy=(name,who=set)=>{
+  const side_=/^a\d/.test(name),moving=/^turn$|lift|^lead/.test(name);
+  if(moving)return who.near||who.phone||part==='l'?'l':'s';   // 1080p at 30 for everyone
+  if(part==='l')return'l';
+  if(who.near)return!side_&&!/^to_/.test(name)&&coded&&wish!=='eco'&&close_(who)?'n':'m';   // getting up and sitting down is filmed whole
+  return side_?who.big?'s':'l':who.phone&&(sharp||!coded)?'m':'s';
+};
+// Is all that is seen of him in the close film?
+const close_=who=>{const [x,y,w,h]=who.near,v=seen_(near,pan).part;return v[0]>x-.004&&v[1]>y-.004&&v[0]+v[2]<x+w+.004&&v[1]+v[3]<y+h+.004};
+// A weak network drops a request now and then: ask again before telling him about it.
+// How fast they come: a connection that cannot keep up gets the light clips.
+let lanes=0,since=0,came=0,took=0;
+function weigh(size){
+  if(!--lanes)took+=performance.now()-since;came+=size;
+  if(took<5000||came<1e6)return;
+  const rate=came/took;came=took=0;   // kilobytes a second
+  if(rate<260)slow=true;else if(rate>500&&!link.saveData)slow=false;
+}
+const load=(url,priority,left=2)=>Promise.resolve(lanes++||(since=performance.now())).then(()=>fetch(url,{priority})).then(r=>{if(!r.ok)throw Error(r.status);return coded?r.arrayBuffer():r.blob()}).then(b=>{weigh(b.byteLength||b.size);return b},e=>{weigh(0);throw e}).catch(e=>{if(!left)throw e;return new Promise(go=>setTimeout(go,left>1?500:1800)).then(()=>load(url,priority,left-1))});
+function file(id,name,quiet,who=set,kind=copy(name,who)){
+  const url=`${id}/${kind}/${name}.mp4`;
+  if(!cache.has(url)){
+    const get=load(url,quiet?'low':'high').then(b=>{if(!coded)return URL.createObjectURL(b);const f=film(b);f.part=kind==='n'?who.near:WHOLE;films.set(url,f);return url});
+    get.catch(()=>cache.delete(url));
+    cache.set(url,get);
+  }
+  return cache.get(url);
+}
+// What can answer the finger at once: the close film, or the whole one while the close one is still on its way.
+function quick(who,name){
+  if(copy(name,who)==='n'&&!films.has(`${who.dir}/n/${name}.mp4`)&&films.has(`${who.dir}/m/${name}.mp4`)){file(who.dir,name,true,who).catch(()=>{});return file(who.dir,name,false,who,'m')}
+  return file(who.dir,name,false,who);
+}
+// Three at a time in the background; what a finger asks for goes first.
+async function bring(wear,names){
+  const left=[...names],one=async()=>{while(left.length&&set===wear)await file(wear.dir,left.shift(),true).catch(()=>{})};
+  await Promise.all([one(),one(),one()]);
+}
+// A phone has little memory: the clips of the one he took over from are let go.
+// His other looks keep the clip they rest in: he may change back.
+function forget(dir){const mine=Object.values(hero.looks).map(l=>l.dir+'/');for(const [url,got] of cache)if(!url.startsWith(dir+'/')&&!(url.endsWith('/idle.mp4')&&mine.some(d=>url.startsWith(d)))){cache.delete(url);films.delete(url);got.then(u=>{if(!coded)URL.revokeObjectURL(u)}).catch(()=>{})}}
+// Resolves once this very frame is ready to be shown.
+function cue(v,src,at){
+  if(coded)return v.cue(src,at);
+  return new Promise((ok,no)=>{
+    const go=()=>{if(Math.abs(v.currentTime-at)<.01&&v.readyState>=2)return ok();v.onseeked=()=>{v.onseeked=null;ok()};v.currentTime=at};
+    if(v.src===src)return go();
+    v.onloadeddata=()=>{v.onloadeddata=null;go()};v.onerror=()=>no(v.error);v.src=src;
+  });
+}
+function fade(v,on,ms){
+  if(coded){if(on)show_.show();return}   // one screen: the pictures melt into each other by themselves
+  v.style.transition=`opacity ${ms}ms linear`;v.classList.toggle('on',on)}
+function start(v){const p=v.play();if(p)p.catch(()=>{})}
+
+// A pose he keeps until you let him go: its middle goes round, and after a touch he takes it up again.
+let keep='';
+const KEEP=[1.6,3.1,320],KEPT=['arms','heart','hold'];
+function drop_(){if(keep){keep='';bar()}}
+async function pose(k){
+  if(changing)return;
+  if(keep===k){drop_();if(top_&&top_.hold)top_.hold=null;return}
+  await front();keep=k;bar();act(k,false);
+}
+async function act(name,hold,at=0){
+  if(changing)return;
+  thaw();
+  const call=++calls,who=set;
+  let src;
+  try{src=await (hold?quick(who,name):waits(name,quick(who,name)))}catch{if(call===calls)say(t('fail'));return}
+  if(call!==calls||who!==set)return;
+  const v=pair[top_===pair[0]?1:0],spare=pair[v===pair[0]?1:0];
+  if(!coded){v.style.zIndex=3;spare.style.zIndex=2}
+  v.onended=spare.onended=null;v.hold=null;
+  try{await cue(v,src,at)}catch{return}
+  if(call!==calls)return;
+  if(coded&&name===keep){if(v.rounds(KEEP[0],KEEP[1]))v.hold=KEEP;else keep=''}
+  start(v);fade(v,true,110);top_=v;
+  setTimeout(()=>{if(spare!==top_){fade(spare,false,0);spare.pause()}idle.pause()},130);
+  v.onended=()=>{if(v===top_)rest()};
+  if(!hold)return;
+  const round_=name==='hold'?KEEP:who.loop,[from,to]=round_,touch=held;v.hold=round_;   // held, it goes round between these two
+  // The other player waits at the moment of letting go, so the release is instant.
+  let ready=null;
+  if(!coded)setTimeout(()=>{if(call===calls){ready=cue(spare,src,to);ready.catch(()=>{})}},170);
+  const watch=()=>{
+    if(call!==calls||v!==top_)return;
+    const down=held===touch&&touch;
+    if(down){if(!coded&&v.currentTime>=to-.05)v.currentTime=from}
+    else if(name==='hold'&&keep===name)return;   // the hand was offered with the button: he goes on holding yours
+    else if(v.currentTime<to){
+      if(v.currentTime<from-.12)return requestAnimationFrame(watch);
+      if(!ready){v.hold=null;v.currentTime=to;return}
+      ready.then(()=>{
+        if(call!==calls)return;
+        spare.style.zIndex=3;v.style.zIndex=2;start(spare);fade(spare,true,90);top_=spare;
+        spare.onended=()=>{if(spare===top_)rest()};
+        setTimeout(()=>{if(v!==top_){fade(v,false,0);v.pause()}},110);
+      });
+      return;
+    }else{v.hold=null;return}
+    requestAnimationFrame(watch);
+  };
+  requestAnimationFrame(watch);
+}
+// ---- round him: the finger turns, he stops at the nearest of eight sides ----
+let angle=0,turns=0,ready_=null,turnOn=false;
+const side=()=>((Math.round(angle/45)%8)+8)%8*45,side_=()=>side()?'a'+side():'idle';
+const spots=()=>side()?set.around&&set.around['a'+side()]||{}:keep==='hold'&&set.lead?{...set.zones,handR:set.lead.lead[6]}:set.zones;   // while you hold hands, his is in yours
+const when=()=>Math.min(turn.duration-.03,((angle%360)+360)%360/360*turn.duration);
+function scrub(){if(!whirling&&turnOn&&!turn.seeking&&Math.abs(turn.currentTime-when())>.02)turn.currentTime=when()}
+// Round and round by itself, until someone touches him.
+let whirling=false,frozen=false;
+async function whirl(){
+  if(changing)return;
+  if(halt())return settle(Math.round(angle/45)*45);
+  if(!set.around)return;
+  grab();const mark=turns;await ready_;if(mark!==turns||!turnOn)return;
+  whirling=true;turn.loop=true;start(turn);bar();
+  const go=()=>{if(!whirling)return;angle=turn.currentTime/turn.duration*360;dial();requestAnimationFrame(go)};go();
+}
+function halt(){if(!whirling)return false;whirling=false;turn.pause();angle=turn.currentTime/turn.duration*360;bar();return true}
+function freeze(){
+  if(frozen)return thaw();
+  if(whirling){halt();return settle(Math.round(angle/45)*45)}
+  frozen=true;idle.pause();if(top_)top_.pause();bar();refine();
+}
+function thaw(){if(!frozen)return;frozen=false;if(!turnOn)start(top_||idle);bar()}
+function grab(){
+  thaw();
+  turns++;
+  drop_();
+  if(ready_)return ready_;
+  const wear=set;calls++;
+  return ready_=(async()=>{
+    const src=await file(wear.dir,'turn');
+    if(set!==wear)return;
+    if(coded)turn.load(src);else if(turn.src!==src)await cue(turn,src,0);
+    await cue(turn,src,when());
+    if(set!==wear)return;
+    turnOn=true;fade(turn,true,90);turn.currentTime=when();
+    setTimeout(()=>{if(!turnOn)return;top_=null;for(const v of [idle,...pair]){v.pause();if(v!==idle)fade(v,false,0)}},110);
+  })().catch(()=>{ready_=null;say(t('fail'))});
+}
+async function settle(to){
+  halt();
+  const mark=++turns,wear=set,there=((Math.round(to/45)%8)+8)%8*45;
+  file(wear.dir,there?'a'+there:'idle').catch(()=>{});   // it comes while he is still turning
+  await ready_;
+  if(mark!==turns||set!==wear)return;
+  const from=angle,began=performance.now(),ms=Math.min(700,220+Math.abs(to-from)*4);
+  await new Promise(done=>{const step=now=>{
+    if(mark!==turns)return done();
+    const k=Math.min(1,(now-began)/ms);angle=from+(to-from)*(1-(1-k)**3);scrub();dial();k<1?requestAnimationFrame(step):done()};requestAnimationFrame(step)});
+  if(mark!==turns||set!==wear)return;
+  angle=((to%360)+360)%360;scrub();
+  const src=await file(wear.dir,side_()).catch(()=>null);
+  if(!src||mark!==turns||set!==wear)return;
+  await cue(idle,src,0);
+  if(mark!==turns||set!==wear)return;
+  start(idle);fade(idle,true,0);fade(turn,false,180);turnOn=false;ready_=null;
+  await bring(wear,[...Object.keys(spots()),...hems().map(h=>h[0])]);
+}
+// Poses and moods are played to your face.
+async function front(){halt();if(changing||!side()&&!ready_)return;grab();await settle(Math.round(angle/360)*360)}
+function rest(){
+  if(changing)return changing();
+  if(answer&&!held&&!side()&&!ready_){const k=answer;answer=null;act(k,false);if(k!=='angry'){const r=stage.getBoundingClientRect();hearts(r.left+r.width/2,r.top+r.height*.2,3)}return}
+  if(keep&&!held&&!side()&&!ready_)return void act(keep,false,KEEP[0]);
+  const v=top_;top_=null;calls++;
+  start(idle);
+  refine();
+  if(v)fade(v,false,220);
+}
+
+// ---- a hem or a tail taken by the finger: the clip is wound after the hand ----
+const hems=()=>{const front=!side(),mine='a'+side()+'_';return Object.entries(set.lifts||{}).filter(([k])=>front?!/^a\d/.test(k):k.startsWith(mine))};
+let pulled=null;
+async function pull(name,x,y){
+  const lift=set.lifts[name],wear=set,call=++calls,v=pair[top_===pair[0]?1:0],old=top_;
+  const p=pulled={lift,v,x,y,far:0,ready:false,gone:false};
+  try{const src=await file(wear.dir,name);if(call!==calls)return;await cue(v,src,lift.pull[0])}catch{if(call===calls)say(t('fail'));return}
+  if(call!==calls||set!==wear)return;
+  v.pause();if(!coded){v.style.zIndex=3;if(old)old.style.zIndex=2}v.onended=()=>{if(v===top_)rest()};
+  fade(v,true,90);top_=v;p.ready=true;
+  setTimeout(()=>{if(top_===v){idle.pause();if(old&&old!==v){fade(old,false,0);old.pause()}}},110);
+  v.onseeked=()=>{if(pulled===p)wind()};
+  p.gone?release(p):wind();
+}
+function wind(){
+  const p=pulled;if(!p||!p.ready||p.v.seeking)return;
+  const [from,to]=p.lift.pull,at=from+(to-from)*p.far;
+  if(Math.abs(p.v.currentTime-at)>.03)p.v.currentTime=at;
+}
+function stretch(x,y){
+  const p=pulled;if(!p)return;
+  const h=stage.getBoundingClientRect().height,[wx,wy]=p.lift.way,long=wx*wx+wy*wy;
+  p.far=Math.min(1,Math.max(0,((x-p.x)/h*wx+(y-p.y)/h*wy)/long));wind();
+}
+// Let go: it falls from the very height it was held at.
+function release(p){
+  if(!p.ready){p.gone=true;return}
+  if(pulled===p)pulled=null;
+  const v=p.v,path=p.lift.path,held_=path[Math.min(path.length-1,Math.round(v.currentTime*30))]||0;
+  v.onseeked=null;
+  if(p.far<.04)return rest();
+  let i=Math.round(p.lift.pull[2]*30);while(i<path.length-1&&path[i]>held_)i++;
+  v.currentTime=i/30;start(v);
+}
+
+// ---- his hand led by the finger: to a side, or up to his heart, where he keeps it ----
+// While the finger is still the clip 'hold' goes round. When it moves, one of two films is wound after it,
+// and his hand goes exactly as far as the finger does.
+let led=null;
+const LEADS={lead:[0,1.96,1],leadup:[0,1.5,0]};   // from, to, and the moment that looks like 'hold'
+// The moment of the film at which his hand has gone this far (dx, dy of the whole picture).
+function moment(name,far){
+  const at=led.who.lead[name],n=name==='lead'?0:1,[from,to,mid_]=LEADS[name],place=t=>{const i=Math.min(at.length-2,Math.floor(t*6));return at[i][n]+(at[i+1][n]-at[i][n])*(t*6-i)};
+  const goal=place(mid_)+far,up=place(to)>place(from);let a=from,b=to;
+  for(let i=0;i<12;i++){const m=(a+b)/2;if(place(m)<goal===up)a=m;else b=m}
+  return(a+b)/2;
+}
+async function takes(name,at){
+  const l=led,call=++calls,v=pair[top_===pair[0]?1:0];l.busy=true;
+  try{const src=await file(l.who.dir,name,false,l.who);if(led!==l||call!==calls)return;v.onended=null;v.hold=null;await v.cue(src,at,120)}catch{l.busy=false;if(led===l&&call===calls)gives(l);return}
+  if(led!==l||call!==calls)return;
+  top_=v;l.v=v;l.way=name;l.t=at;l.busy=l.home=false;
+}
+// Back to the clip: he holds your hand on, or lets it go.
+function gives(l){led=l.gone?null:{...l,way:'',v:null,t:0,home:false,bx:l.x,by:l.y};act('hold',!l.gone,l.gone&&keep!=='hold'?KEEP[1]:KEEP[0])}
+function leading(x,y){
+  const l=led={who:set,x,y,bx:x,by:y,way:'',v:null,t:0,busy:false,home:false,gone:false,moved:performance.now()};
+  for(const k in LEADS)file(set.dir,k).catch(()=>{});
+  let before=performance.now();
+  const step=now=>{
+    const l=led;if(!l||l.id!==mine)return;
+    if(set!==l.who||changing||ready_||l.way&&top_!==l.v&&!l.busy)return void(led=null);
+    if(!l.way&&l.gone&&!l.busy)return void(led=null);   // the clip lets go by itself
+    requestAnimationFrame(step);
+    const dt=Math.min(.05,(now-before)/1000);before=now;
+    if(l.busy)return;
+    const r=stage.getBoundingClientRect(),dx=(l.x-l.bx)/r.width,dy=(l.y-l.by)/r.height;
+    if(!l.way){   // the clip goes round; he follows as soon as he has taken the hand
+      if(!top_||!/\/hold\.mp4$/.test(top_.src)||top_.currentTime<KEEP[0]-.1)return void(l.bx=l.x,l.by=l.y);
+      if(Math.abs(dx)>.02&&Math.abs(dx)*r.width>Math.abs(dy)*r.height)takes('lead',1);else if(dy<-.012)takes('leadup',0);
+      return;
+    }
+    const [from,to,mid_]=LEADS[l.way],up=l.way==='leadup';
+    if(l.gone||!up&&now-l.moved>1400){const k=1-Math.exp(-dt*(l.gone?9:2.4));l.bx+=(l.x-l.bx)*k;l.by+=(l.y-l.by)*k}   // nobody pulls: he draws it back
+    const want=l.gone&&up?0:moment(l.way,up?dy:dx);
+    if(up&&!l.gone&&l.t>to-.06&&want>to-.12){   // on his heart: he breathes, and your hand with him
+      if(!l.home){l.home=true;l.v.hold=[...l.who.lead.keep,320];l.v.currentTime=to;start(l.v);line(1);beat_(true)}
+      return;
+    }
+    if(l.home){l.home=false;l.v.hold=null;l.v.currentTime=to-.05;l.v.pause();l.t=to-.05}
+    l.t+=(want-l.t)*(1-Math.exp(-dt*(l.gone?10:14)));
+    const near_=Math.abs(l.t-mid_)<.05&&Math.abs(want-mid_)<.05;
+    if(near_&&(l.gone||now-l.moved>1400))return gives(l);
+    if(near_&&!up&&dy<-.02&&Math.abs(dx)<.05)return void(l.bx=l.x,takes('leadup',0));   // through the middle one gets from one film into the other
+    if(near_&&up&&Math.abs(dx)>.03)return void takes('lead',1);
+    if(!l.v.seeking&&Math.abs(l.v.currentTime-l.t)>.017)l.v.currentTime=l.t;
+  };
+  const mine=l.id=performance.now();requestAnimationFrame(step);
+}
+
+// ---- him ----
+// Many only look in: the likeliest touches come at once, the rest as soon as somebody stirs.
+const stirred=new Promise(go=>{for(const kind of ['pointerdown','keydown','wheel'])addEventListener(kind,go,{once:true,capture:true,passive:true})});
+async function stock(wear){
+  const touch=wear.clips.filter(k=>wear.zones[k]||k==='hold'&&wear.zones.handR),first=['head','chestR','chestL','cheekR','cheekL'];
+  await bring(wear,touch.filter(k=>first.includes(k)));
+  await stirred;
+  if(slow)return;   // a thin connection brings only what is asked for
+  await bring(wear,ways(wear));
+  await bring(wear,touch);
+  if(wear.lead&&coded)await bring(wear,['lead','leadup']);
+  if(set===wear)await bring(wear,[...(wear.around?['turn']:[]),...hems().map(h=>h[0])]);
+}
+let dressed=0;
+// Another quality from now on, without a blink: he goes on where he stands.
+async function tune(p){
+  if(part===p)return;
+  part=p;const wear=set;
+  if(!wear||!coded)return;
+  const src=await file(wear.dir,side_()).catch(()=>null);
+  if(src&&set===wear&&!top_&&!ready_&&!frozen){await idle.slide(src,idle.currentTime||0,260);if(set===wear&&!top_&&!ready_)start(idle)}else if(src&&set===wear&&top_)idle.load(src);
+}
+// Brought nearer or moved away on a phone: the film made for this view takes over at the very moment he is at.
+let refining=0;
+async function refine(){
+  const wear=set;if(!coded||part==='l'||!wear||!wear.near||ready_)return;
+  // A move that was stopped to be looked at gets the close film too; one that goes on is over soon.
+  const move=top_,name=move?frozen&&/\/(\w+)\.mp4$/.exec(move.src||''):0;if(move&&!name)return;
+  const src=await file(wear.dir,name?name[1]:side_()).catch(()=>null),v=move||idle;
+  if(!src||set!==wear||top_!==move||ready_||changing||v.src===src)return;
+  if(frozen)await v.cue(src,v.currentTime,260);
+  else if(!move){await idle.slide(src,idle.currentTime,260);if(set===wear&&!top_&&!ready_&&!frozen)start(idle)}
+}
+// ---- the pace: measured all the time, and the work is cut to what this device can do, never the film ----
+// 0: 60 pictures a second. 1: 30 of them. 2: a lighter brush. 3: fewer dots than the glass has.
+const EASE=[{},{thin:1},{thin:1,plain:1},{thin:1,plain:1,dots:.75}];
+let ease=0,sure=true,counted=[0,0],bad=0,fine=0,share_=1;
+function pace(){   // where to begin: a phone with 30, and it shows itself what it can do
+  const [was,at]=(store.get('pace')||'').split(':');
+  bad=fine=0;sure=wish!=='auto'||!phone;ease=wish==='eco'?2:!phone||wish==='high'?0:1;
+  if(wish==='auto'&&phone&&at&&Date.now()-at<2592e5){ease=Math.min(3,+was||0);sure=true}
+  show_.ease(EASE[ease]);
+}
+function step_(n,keep){ease=n;bad=fine=0;show_.ease(EASE[n]);if(keep){sure=true;if(phone)store.set('pace',n+':'+Date.now())}if(shown==='video')bar()}
+setInterval(()=>{
+  if(!coded||!show_||!hero||document.hidden)return;
+  const now=show_.pulse(),wall=now[0]-counted[0],good=now[1]-counted[1];counted=now;
+  if(wall<900||performance.now()-dressed<2500)return;   // too little was played, or a new one is still being fetched
+  const share=share_=Math.min(1,good/wall);
+  if(wish!=='auto')return;
+  if(!sure){
+    if(ease===1){if(share>.95){if(++fine>1&&!lanes)step_(0)}else if(share<.85&&++bad>1)step_(2,true)}   // 30 goes well: try 60
+    else if(share<.93)step_(1,true);else if(++fine>2)step_(0,true);
+    return;
+  }
+  bad=share<(ease?.88:.85)?bad+1:0;if(bad<3)return;
+  if(part==='l'){bad=0;tired='m';dressed=performance.now();const wear=set;return void tune('m').then(()=>{bar();stock(wear)})}   // an old computer: lighter for this visit
+  if(ease<3)step_(ease+1,true);
+  else if(share<.6&&bad>6&&phone)location.replace(location.pathname+'?video'+location.hash);   // the plain player of the phone may do better
+},1500);
+const WISHES=['auto','high','mid','eco'];
+function quality(k){
+  wish=k;store.set('quality',wish);if(wish==='auto')store.set('pace','');tired='';if(coded)pace();bar();
+  if(!coded){part=choose();return}
+  const wear=set;tune(choose()).then(()=>{bar();refine();return stock(wear)});
+}
+let calm=store.get('calm')==='1';
+function effects(){calm=!calm;store.set('calm',calm?'1':'0');document.body.classList.toggle('calm',calm);bar()}
+document.body.classList.toggle('calm',calm);
+
+// ---- from one look to the next: he sits down, gets up, takes the cape off himself ----
+let changing=null,asked='';
+const ways=wear=>(wear.to||[]).filter(k=>hero.looks[k]).map(k=>'to_'+k);
+// A button that waits for its film says so.
+function waits(k,got){asked=k;const mark=()=>{for(const b of document.querySelectorAll('[data-key]'))b.classList.toggle('busy',b.dataset.key===asked)};setTimeout(mark,120);const over=()=>{if(asked===k){asked='';mark()}};got.then(over,over);return got}
+async function change(look){
+  const who=hero,wear=set,next=who.looks[look],fail=()=>{if(set===wear)say(t('fail'))};
+  drop_();answer=null;letGo();
+  const got=waits(look,Promise.all([file(wear.dir,'to_'+look),file(next.dir,'idle',false,next)]));got.catch(()=>{});
+  await front();
+  let src,then;try{[src,then]=await got}catch{return fail()}
+  if(set!==wear||hero!==who||changing)return;
+  thaw();
+  const call=++calls,v=pair[top_===pair[0]?1:0],spare=pair[v===pair[0]?1:0];
+  if(!coded){v.style.zIndex=3;spare.style.zIndex=2}
+  v.onended=spare.onended=null;v.hold=null;
+  let over=false;
+  changing=()=>{   // his new look rests exactly where this film ends
+    if(over)return;over=true;changing=null;calls++;top_=null;set=next;held=null;angle=0;dressed=performance.now();
+    $('poster').src=`${next.dir}/poster.jpg`;$('back').style.backgroundImage=`url(${next.dir}/back.jpg)`;
+    (coded?idle.cue(then,0,320):cue(idle,then,0)).then(()=>{if(set!==next)return;if(!top_&&!ready_)start(idle);fade(v,false,220);refine()}).catch(fail);
+    bar();forget(next.dir);stock(next);
+  };
+  try{await cue(v,src,0)}catch{changing=null;return fail()}
+  if(call!==calls||set!==wear){changing=null;return}
+  start(v);fade(v,true,110);top_=v;bar();
+  setTimeout(()=>{if(top_===v){if(spare!==v){fade(spare,false,0);spare.pause()}idle.pause()}},130);
+  v.onended=()=>{if(v===top_)rest()};
+  const key=look==='sitcoat'?who.looks.sit===wear?'coat':'':look==='sit'&&who.looks.sitcoat===wear?'full':look==='full'&&who.looks.sit===wear||look==='coat'&&who.looks.sitcoat===wear||look==='sit'?'':look;
+  const words=key==='coat'&&winged()?t('folded'):key==='coat'&&geared()?t('off'):t('said')[key];if(words)say(words,3000);
+}
+async function select(id,look='full'){
+  const next=heroes.find(h=>h.id===id)||heroes[0],wear=next.looks[look]||next.looks.full;
+  if(hero===next&&set===wear)return;
+  if(hero===next&&changing)return;
+  if(hero===next&&!whirling&&(set.to||[]).includes(look)&&next.looks[look]===wear)return change(look);
+  changing=null;const same=hero===next&&coded;
+  dressed=performance.now();const call=++calls,before=set;halt();frozen=false;lastMove='';answer=null;keep='';turns++;angle=0;turnOn=false;ready_=null;pulled=null;hero=next;set=wear;held=null;top_=null;bar();
+  store.set('hero',next.id);store.set('hero-'+next.game,next.id);history.replaceState(null,'','#'+next.id);if(game!==next.game)group(next.game);
+  for(const b of $('roster').children){const on=b.dataset.id===next.id;b.setAttribute('aria-pressed',on);if(on)$('roster').scrollTo({left:b.offsetLeft-($('roster').clientWidth-b.offsetWidth)/2,behavior:'smooth'})}
+  document.documentElement.style.setProperty('--tint',next.tint);
+  say('');love();
+  const poster=$('poster'),dress=()=>{poster.src=`${wear.dir}/poster.jpg`;poster.alt=next[lang];$('back').style.backgroundImage=`url(${wear.dir}/back.jpg)`};
+  // Another look of the same man: he stays where he is until it has come.
+  if(same){if(idle.paused&&idle.src)start(idle)}
+  else{
+    $('wait').textContent=t('wait');$('wait').classList.add('on');dress();
+    if(coded)show_.hide();$('stage').classList.remove('live');
+    for(const v of [idle,turn,...pair]){fade(v,false,0);v.pause()}
+  }
+  try{
+    const src=await (same?waits(look,file(wear.dir,'idle')):file(wear.dir,'idle'));
+    if(call!==calls)return;
+    if(same)dress();
+    await (same?idle.cue(src,0,320):cue(idle,src,0));
+    if(call!==calls)return;
+    start(idle);fade(idle,true,150);setTimeout(()=>{if(call===calls||set===wear)$('stage').classList.add('live')},300);
+    const words=look==='coat'&&winged()?t('folded'):look==='coat'&&geared()?t('off'):t('said')[look];
+    if(before&&words&&Object.values(next.looks).includes(before)&&!['sit','sitcoat','armsOn','heartOn'].some(k=>next.looks[k]===before))say(words,3000);
+    else if(look==='full'&&!before)say(t('hello'),3500);
+    // The rest arrives quietly, the likeliest first.
+    forget(wear.dir);
+    $('wait').classList.remove('on');
+    await stock(wear);
+  }catch{if(call===calls)say(t('fail'))}
+  finally{if(set===wear)$('wait').classList.remove('on')}
+}
+
+// ---- touch ----
+const REACH={head:.075,cheekL:.042,cheekR:.042,chestL:.07,chestR:.07,shoulderL:.058,shoulderR:.058,armL:.065,armR:.065,abs:.085,tug:.028,wingL:.034,wingR:.034,handL:.045,handR:.045};
+const SIDE={head:.075,trunk:.1,arm:.065};
+const KIND=z=>/^a\d/.test(z)?(z.endsWith('head')?0:z.endsWith('trunk')&&/^a(45|315)_/.test(z)?1:2):z==='head'?0:z.startsWith('chest')?1:z.startsWith('shoulder')||z.startsWith('arm')?2:z.startsWith('cheek')?3:z==='tug'?4:z.startsWith('wing')?6:z.startsWith('hand')?7:-1;
+// The spots were measured where the hand goes in the clip; a finger may land lower
+// on the head, and anywhere down the arm.
+const REST={arm:[[.012,.085],[.02,.17]],abs:[[0,.075]]};
+function pick(e){
+  const r=stage.getBoundingClientRect(),h=r.height,x=(e.clientX-r.left)/h,y=(e.clientY-r.top)/h,mid_=r.width/h/2;
+  let best=null,near=1,far=null,next=1;
+  const try_=(name,px,py,reach)=>{
+    const d=Math.hypot(x-px,y-py)/reach;
+    if(d<near){near=d;best=name}
+    // Between the spots, but still on him: the nearest one answers.
+    if(d/2.3<next){next=d/2.3;far=name}
+  };
+  for(const [name,p] of Object.entries(spots())){
+    const kind=(name.split('_')[1]||name).replace(/[LR]$/,''),px=p[0]*r.width/h,reach=REACH[name]||SIDE[kind];
+    if(kind==='head')try_(name,px,p[1]+.038,reach*1.12);else try_(name,px,p[1]+(kind==='cheek'?.012:0),reach);
+    if(kind!=='head')for(const [dx,dy] of REST[kind]||[])try_(name,px+dx*Math.sign(px-mid_),p[1]+dy,reach*.85);
+  }
+  // Clothes answer beside the body, where no hand spot is nearer.
+  for(const [name,l] of hems())try_(name,l.at[0]*r.width/h,l.at[1],.1);
+  return best||(Math.abs(x-mid_)<(y<.36?.095:.165)&&y>.17?far:null);
+}
+let lastSay=0,travel=0,last=null,stroke=0;
+const pad=$('pad'),fingers=new Map();
+let drag=null,near=1,pan=0;
+// The view: 1 is the whole figure, 2.6 is the face; dragged up and down when close.
+// seen_ tells for any nearness where he lies on the screen and which part of the film that is.
+const his_={w:1,h:1,top:0,W:1,H:1};
+function seen_(n,p){
+  const {w,h,top,W,H}=his_,left=W/2-n*w/2,up=top+.28*h*(1-n)+p,x0=Math.max(0,left),x1=Math.min(W,left+n*w),y0=Math.max(0,up),y1=Math.min(H,up+n*h);
+  return{box:x0?[x0+'px',y0+'px',x1-x0+'px',y1-y0+'px']:['0','0','100%','100%'],part:[(x0-left)/n/w,(y0-up)/n/h,(x1-x0)/n/w,(y1-y0)/n/h]};
+}
+let nearNow=1,panNow=0,gliding=0;
+function look_(n,p){
+  nearNow=n;panNow=p;for(const el of [stage,$('back'),$('hue')]){el.style.setProperty('--near',n);el.style.setProperty('--pan',p+'px')}
+  if(coded&&show_){const s=seen_(n,p);show_.place(...s.box,s.part)}
+}
+function glide(){
+  const mine=++gliding,n=nearNow,p=panNow,began=performance.now();
+  const go=()=>{if(mine!==gliding)return;const k=Math.min(1,(performance.now()-began)/420),e=1-(1-k)**3;look_(n+(near-n)*e,p+(pan-p)*e);if(k<1)requestAnimationFrame(go)};go();
+}
+function view(n,p){
+  near=Math.min(2.6,Math.max(1,n));const room=(near-1)*innerHeight*.62;
+  pan=Math.min((near-1)*innerHeight*.12,Math.max(-room,p));
+  if(coded&&!document.body.classList.contains('pinch'))glide();else{gliding++;look_(near,pan)}
+  clearTimeout(refining);refining=setTimeout(refine,120);
+  if(document.body.classList.contains('near')!==near>1.05){document.body.classList.toggle('near',near>1.05);tools()}
+}
+const mid=()=>{const [a,b]=[...fingers.values()];return{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,far:Math.hypot(a[0]-b[0],a[1]-b[1])}};
+function letGo(){held=null;clearInterval(stroke);if(led)led.gone=true}
+// His heart, felt in the phone: while his hand is held, or with a finger on his chest.
+function beat_(near_){if(!calm&&navigator.vibrate)try{navigator.vibrate(near_?[30,110,45]:[16,110,26])}catch{}}
+pad.addEventListener('pointerdown',e=>{
+  if(!hero||e.button>0)return;
+  noise.wake();open('');e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch{}
+  fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(fingers.size===2){letGo();if(pulled)release(pulled);drag={pinch:mid(),near,pan,angle,moved:false};document.body.classList.add('pinch');return}
+  if(fingers.size>2)return;
+  if(changing)return;
+  if(halt()){drag={x:e.clientX,y:e.clientY,angle,pan,moved:true,speed:0,at:performance.now(),lx:e.clientX};return}
+  thaw();
+  const zone=ready_?null:pick(e);
+  if(!zone){drag={x:e.clientX,y:e.clientY,angle,pan,moved:false,speed:0,at:performance.now(),lx:e.clientX};return}
+  if(set.lifts&&set.lifts[zone]){drag={hem:true};last=[e.clientX,e.clientY];ring(e.clientX,e.clientY);pull(zone,e.clientX,e.clientY);warm(.4);line(4);return}
+  held={zone,id:e.pointerId};last=[e.clientX,e.clientY];travel=strokes=0;began=performance.now();answer=null;
+  ring(e.clientX,e.clientY);
+  if(navigator.vibrate)try{navigator.vibrate(12)}catch{}
+  const hand=KIND(zone)===7;act(hand?'hold':zone,true,hand&&keep==='hold'?KEEP[0]:0);if(hand&&coded&&set.lead)leading(e.clientX,e.clientY);warm(.4);hand?hand_():line(KIND(zone));
+  clearInterval(stroke);stroke=setInterval(()=>{if(held){warm(1);hearts(last[0],last[1]-20,1);if(hand||KIND(zone)===1)beat_(led&&led.way==='leadup')}},900);
+});
+const round=dx=>dx/Math.min(innerWidth,520)*-300;   // degrees for so many pixels
+pad.addEventListener('pointermove',e=>{
+  if(!fingers.has(e.pointerId))return;
+  fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(drag&&drag.pinch){
+    if(fingers.size<2)return;
+    const m=mid();view(drag.near*m.far/Math.max(20,drag.pinch.far),drag.pan+m.y-drag.pinch.y);
+    return;
+  }
+  if(drag&&drag.hem){return stretch(e.clientX,e.clientY)}
+  if(drag){
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<6)return;
+    if(!drag.moved){drag.moved=true;document.body.classList.add('pinch');if(set.around){drag.angle=angle;grab()}}
+    if(set.around){angle=drag.angle+round(dx);scrub();dial()}
+    if(near>1)view(near,drag.pan+dy);
+    const now=performance.now(),dt=Math.max(1,now-drag.at);drag.speed=drag.speed*.6+round(e.clientX-drag.lx)/dt*.4;drag.at=now;drag.lx=e.clientX;
+    return;
+  }
+  if(!held||e.pointerId!==held.id)return;
+  {const d=Math.hypot(e.clientX-last[0],e.clientY-last[1]);travel+=d;strokes+=d}last=[e.clientX,e.clientY];if(led){led.x=e.clientX;led.y=e.clientY;led.moved=performance.now()}
+  if(travel>220){travel=0;warm(.5);hearts(e.clientX,e.clientY-20,1)}
+});
+const drop=e=>{
+  if(!fingers.delete(e.pointerId))return;
+  if(held&&e.pointerId===held.id){feel(held.zone);letGo()}
+  if(!drag||fingers.size)return;
+  document.body.classList.remove('pinch');
+  const d=drag;drag=null;
+  if(d.hem){if(pulled)release(pulled);return}
+  // A flick carries on a little, then he stops facing one of the eight ways.
+  if(!d.pinch&&d.moved&&set.around)settle(Math.round((angle+(performance.now()-d.at<80?d.speed*160:0))/45)*45);
+};
+pad.addEventListener('pointerup',drop);pad.addEventListener('pointercancel',drop);
+pad.addEventListener('wheel',e=>{e.preventDefault();view(near*Math.exp(-e.deltaY*.0012),pan)},{passive:false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ---- he answers to how he is touched, not only to where ----
+let answer=null,answered=-1e4,began=0,strokes=0;const taps=[];
+function feel(zone){
+  const now=performance.now(),long=now-began,kind=KIND(zone);taps.push([kind,now]);while(taps.length>6)taps.shift();
+  const quick=taps.filter(([k,at])=>k===kind&&now-at<3000).length,near_=level()>=3,any=(...k)=>k[Math.floor(Math.random()*k.length)];
+  let say_=null;
+  if(kind===3)say_=quick>=3?'angry':long>1800?'shy':null;                 // cheeks: pulled too often, or held softly
+  else if(zone==='abs')say_=strokes>260||quick>=3?'tickle':null;           // a hand running over the stomach tickles
+  else if(kind===0)say_=strokes>280||long>2600?any('smile',near_?'shy':'smile'):quick>=3?'own':null;
+  else if(kind===1)say_=long>2600?any('shy','smirk'):quick>=4?any('wow','smirk'):null;
+  else if(kind===4)say_=quick>=2?any('smirk','wow'):null;                  // the tie, twice
+  else if(kind===6)say_=quick>=4?'angry':long>1200?'shy':null;             // the wings: he goes on hiding for a while
+  else if(kind===2)say_=long>2600?any('smile','wink'):quick>=4?'wow':null;
+  else if(kind===7)say_=long>3500?any('shy','smile'):null;                 // his hand, held for a while
+  if(say_&&!side()&&now-answered>5000&&set.clips.includes(say_)){answer=say_;answered=now;taps.length=0;file(set.dir,say_).catch(()=>{});if(say_==='own'&&hero.own)say(hero.own.said[lang],3800);setTimeout(()=>{if(answer===say_&&!held&&top_&&!pulled&&!led)rest()},1300)}   // soon, not after the whole clip
+}
+
+// ---- closeness, words, hearts ----
+const STEPS=[6,16,32,56,90];
+const points=()=>+store.get('close.'+hero.id)||0,level=()=>STEPS.filter(s=>points()>=s).length;
+function warm(n){const was=level();store.set('close.'+hero.id,Math.min(90,points()+n));if(level()>was){love();const r=stage.getBoundingClientRect();hearts(r.left+r.width/2,r.top+r.height*.2,6)}}
+function love(){const n=level();$('love').innerHTML=STEPS.map((_,i)=>HEART.replace('<svg','<svg'+(i<n?' class="on"':''))).join('')}
+function line(kind){
+  const now=performance.now();if(kind<0||now<lastSay)return;
+  const n=level(),text=hero.lines[kind*2+(n>=3||n&&Math.random()<n*.3?1:0)];
+  if(!text)return;lastSay=now+4500;say(text[lang],3600);
+}
+function hand_(){const now=performance.now();if(now<lastSay||!hero.hand)return;lastSay=now+4500;say(hero.hand[lang],3600)}
+let hush=0;
+function say(text,ms){clearTimeout(hush);const el=$('say');if(text)el.textContent=text;el.classList.toggle('on',!!text);if(ms)hush=setTimeout(()=>el.classList.remove('on'),ms)}
+function put(el,x,y,ms){el.style.left=x+'px';el.style.top=y+'px';$('fx').append(el);setTimeout(()=>el.remove(),ms)}
+function ring(x,y){const d=document.createElement('div');d.className='ring';put(d,x,y,500)}
+function hearts(x,y,n){for(let i=0;i<n;i++)setTimeout(()=>{const d=document.createElement('div');d.innerHTML=HEART;const s=d.firstChild;s.classList.add('heart');s.style.setProperty('--x',(Math.random()*70-35)+'px');put(s,x+(n>1?Math.random()*120-60:0),y,1500)},i*90)}
+
+// ---- music only, and only for those who turn it on: soft, and it swells slowly ----
+// Two winter tunes played by a living musician, HoliznaCC0, who gave them to the public domain.
+// They stream while they play: a phone need not hold them unpacked.
+const TUNES=[['fire-place','Fire Place'],['first-snow','First Snow']];
+const noise=(()=>{
+  let ac,music,tape,at=0;const v={on:store.get('tune')==='1',music:+(store.get('volume')||.5)};
+  const levels=()=>{if(ac)music.gain.setTargetAtTime(v.on?v.music**2*.7:0,ac.currentTime,v.on?1.2:.12)};
+  const play=()=>{const p=tape.play();if(p)p.catch(()=>{})};
+  const put_on=()=>{tape.src=`sound/${TUNES[at][0]}.mp3`;if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:TUNES[at][1],artist:'HoliznaCC0',album:'Winter Lofi'})};
+  const still=()=>setTimeout(()=>{if(!v.on||document.hidden)tape.pause()},v.on?0:500);   // it fades out first
+  return{v,levels,
+    wake(){
+      if(!v.on)return;
+      if(ac){if(ac.state!=='running')ac.resume();if(tape.paused)play();return}
+      const Audio_=window.AudioContext||window.webkitAudioContext;if(!Audio_)return;
+      ac=new Audio_();music=ac.createGain();music.gain.value=0;music.connect(ac.destination);
+      tape=new Audio();tape.onended=()=>{at=(at+1)%TUNES.length;put_on();play()};put_on();
+      ac.createMediaElementSource(tape).connect(music);levels();play();
+    },
+    set(n){v.music=n;store.set('volume',n);if(n>0&&!v.on)this.mute();levels()},
+    mute(){v.on=!v.on;store.set('tune',v.on?'1':'0');this.wake();levels();if(ac&&!v.on)still();tools()},
+    sleep(on){if(!ac)return;if(on||!v.on){still();ac.suspend()}else{ac.resume();play()}}};
+})();
+addEventListener('click',()=>noise.wake(),true);   // a phone lets sound out only on a finished tap
+
+// ---- light and colour, laid over the picture ----
+const PLAIN={time:17,from:0,power:1,bloom:false,paint:0,stars:false},look={...PLAIN};
+const PAINT=[null,[158,120,232],[70,190,165],[240,150,105],[240,125,170],[128,132,146]];
+const DAY=[[0,[92,106,176],[0,0,0]],[5,[128,130,196],[0,0,0]],[7,[255,236,222],[62,34,12]],[12,[255,255,255],[52,48,36]],[17,[255,255,255],[0,0,0]],[19,[255,214,190],[84,34,4]],[21,[186,150,214],[20,0,16]],[24,[92,106,176],[0,0,0]]];
+function shine(){
+  const i=Math.max(1,DAY.findIndex(d=>d[0]>=look.time)),a=DAY[i-1],b=DAY[i],k=(look.time-a[0])/(b[0]-a[0]),mix=n=>a[n].map((v,j)=>v+(b[n][j]-v)*k);
+  const turn_=look.from*Math.PI/180,s=Math.sin(turn_),behind=Math.max(0,-Math.cos(turn_)),dim=Math.min(1,look.power)*(1-behind*.38);
+  const at=side_=>mix(1).map(v=>Math.round(v*dim*(1-Math.max(0,s*side_)*.62)));
+  const add=mix(2).map(v=>v+Math.max(0,look.power-1)*110);
+  return{left:at(1),right:at(-1),add:add.map(Math.round),sun:{x:.5+s*.5,a:Math.abs(s)*.34+behind*.34},bloom:look.bloom?.36:0};
+}
+const css=(c,a=1)=>`rgba(${c.join()},${a})`;
+function lights(){
+  const l=shine(),dark=[...l.left,...l.right].some(v=>v<255),lit=l.add.some(v=>v>0)||l.sun.a>.01||l.bloom,p=PAINT[look.paint];
+  $('tone').hidden=!dark;$('glow').hidden=!lit;$('hue').hidden=!p;$('stars').hidden=!look.stars;
+  $('tone').style.background=`linear-gradient(90deg,${css(l.left)},${css(l.right)})`;
+  $('glow').style.background=`radial-gradient(circle at ${l.sun.x*100}% 18%,${css([255,238,212],l.sun.a)},transparent 65%),radial-gradient(ellipse 60vh 70vh at 50% 34%,${css([255,226,196],l.bloom)},transparent 70%),${css(l.add)}`;
+  if(p)$('hue').style.background=`radial-gradient(ellipse calc(46dvh*var(--zoom,1)) calc(80dvh*var(--zoom,1)) at 50% calc(var(--lift,0dvh) + 62dvh*var(--zoom,1)),${css(p,0)} 34%,${css(p,.92)} 78%)`;
+  // Three still pictures that fade in turn: far lighter than a hundred moving stars.
+  if(look.stars&&!$('stars').childElementCount)for(let n=0;n<3;n++){
+    const c=document.createElement('canvas'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight;
+    for(let i=0;i<30;){
+      const a=Math.random(),b=Math.random()*.85;if(((a-.5)/.36)**2+((b-.62)/.5)**2<1)continue;i++;
+      const r=2+Math.random()*4,g=x.createRadialGradient(a*w,b*h,0,a*w,b*h,r);g.addColorStop(0,'#fff');g.addColorStop(.3,'#e6f1ff');g.addColorStop(1,'#cfe4ff00');x.fillStyle=g;x.fillRect(a*w-r,b*h-r,r*2,r*2)}
+    $('stars').append(c)}
+}
+// The picture as it is seen, saved as a file.
+function photo(){
+  const v=turnOn?turn:top_||idle,c=document.createElement('canvas'),w=c.width=v.videoWidth||720,h=c.height=v.videoHeight||1280,x=c.getContext('2d'),l=shine(),p=PAINT[look.paint];
+  if(coded)show_.whole(true);x.drawImage(v.canvas||v,0,0,w,h);if(coded)show_.whole(false);
+  const fill=(mode,style)=>{x.globalCompositeOperation=mode;x.fillStyle=style;x.fillRect(0,0,w,h)};
+  if(p){x.save();x.globalCompositeOperation='color';x.translate(w/2,h*.62);x.scale(.46*h,.8*h);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(.34,css(p,0));g.addColorStop(.78,css(p,.92));x.fillStyle=g;x.fillRect(-4,-4,8,8);x.restore()}
+  const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,css(l.left));g.addColorStop(1,css(l.right));fill('multiply',g);fill('color-dodge',css(l.add));
+  for(const[cx,cy,r,a]of[[l.sun.x*w,.18*h,h*.7,l.sun.a],[w/2,.34*h,h*.5,l.bloom]])if(a>.01){const s=x.createRadialGradient(cx,cy,0,cx,cy,r);s.addColorStop(0,css([255,234,206],a));s.addColorStop(1,css([255,234,206],0));fill('color-dodge',s)}
+  c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=hero.id+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);say(t('saved'),1800)},'image/jpeg',.93);
+}
+
+// ---- he has a life of his own: a surprise, a show, and a wink when you are lost in thought ----
+// What only he does, with his own words.
+async function his(){warm(1);await front();act('own',false);if(hero.own)say(hero.own.said[lang],3800)}
+const MOVES=['own','own','own','hold','smile','smirk','shy','wink','wow','angry','wave','five','tickle','praise','wag','arms','heart','spin'];
+let parade=false,touchedAt=performance.now(),lastMove='';
+async function luck(names=MOVES){
+  const list=names.filter(k=>set.clips.includes(k)&&k!==lastMove);if(!list.length)return;
+  const k=lastMove=list[Math.floor(Math.random()*list.length)],r=stage.getBoundingClientRect();
+  if(k==='own')return void his();
+  await front();act(k,false);if(k==='heart'||k==='praise'||k==='wink')hearts(r.left+r.width/2,r.top+r.height*.22,4);
+}
+const alone=()=>hero&&!document.hidden&&!held&&!drag&&!pulled&&!fingers.size&&!frozen&&!whirling&&!ready_&&!top_&&!changing;
+setInterval(()=>{
+  if(!alone())return;
+  if(parade)return void luck();
+  if(!shown&&!side()&&performance.now()-touchedAt>25000){touchedAt=performance.now();luck(['own','own','smile','smirk','wink','wave'])}
+},1500);
+addEventListener('pointerdown',e=>{touchedAt=performance.now();if(parade&&e.target===pad){parade=false;bar()}},true);
+addEventListener('keydown',e=>{
+  if(!hero||e.ctrlKey||e.metaKey||e.altKey||/INPUT|BUTTON|A/.test(e.target.tagName)&&/ |Arrow|Enter/.test(e.key))return;
+  const go={ArrowLeft:()=>set.around&&face_(facing()+45),ArrowRight:()=>set.around&&face_(facing()-45),'+':()=>view(near*1.2,pan),'=':()=>view(near*1.2,pan),'-':()=>view(near/1.2,pan),' ':freeze,Escape:()=>open('')}[e.key];
+  if(go){touchedAt=performance.now();e.preventDefault();go()}
+});
+
+// ---- the menu ----
+let shown='';
+const TABS=['wear','pose','mood','game','round','light','scene'],SECTIONS=()=>[...tabs(),'video'];   // a phone opens the graphics from the side
+const POSES=['sit','armsOn','heartOn'],LOOK=k=>POSES.includes(k)||MENU.wear.includes(k);   // a pose he keeps is a set of its own
+const winged=()=>hero.id==='Khaslana';   // what he takes off is a pair of wings
+const bare=()=>!!hero.looks.sitcoat&&set===hero.looks.sitcoat;   // sits with the cape off
+const posed=()=>bare()||POSES.some(k=>hero.looks[k]===set&&set);
+const can=k=>k==='full'?set!==hero.looks.full&&!posed():POSES.includes(k)?!!hero.looks[k]&&set!==hero.looks[k]&&!(k==='sit'&&bare()):LOOK(k)?!!hero.looks[k]:k==='stand'?posed():set.clips.includes(k)&&!hero.looks[k+'On'];
+const geared=()=>hero.id==='Harumasa';   // what he takes off is no cape: his blades, bags and apron
+const name_=k=>{if(k==='own')return hero.own[lang];if(k==='hold')return t(k);const on=(set===hero.looks[k]||k==='coat'&&bare())&&k!=='full'&&!POSES.includes(k),n=k==='coat'?winged()?'wings':geared()?'gear':hero.looks.tank?'jacket':k:k;return t(on?n+'On':n)};
+function button(text,press,on){const b=document.createElement('button');b.textContent=text;b.onclick=press;if(on!==undefined)b.setAttribute('aria-pressed',!!on);return b}
+// Which film the button waits for: the seat and the cape lead to a look.
+function keyed(k,b){
+  const L=hero.looks,to=k==='stand'?bare()&&L.coat?'coat':'full':k==='coat'&&bare()?'sit':L.sitcoat&&(k==='sit'&&set===L.coat||k==='coat'&&set===L.sit)?'sitcoat':LOOK(k)&&set===L[k]?'full':k;
+  b.dataset.key=to;if(asked===to)b.classList.add('busy');if(changing)b.disabled=true;return b}
+function slider(text,min,max,step,value,change,tell,done){
+  const l=document.createElement('label'),b=document.createElement('b'),n=document.createElement('input'),i=document.createElement('i');
+  b.textContent=text;n.type='range';n.min=min;n.max=max;n.step=step;n.value=value;i.textContent=tell(+n.value);
+  n.oninput=()=>{change(+n.value);i.textContent=tell(+n.value)};if(done)n.onchange=()=>done(+n.value);
+  l.append(b,n,i);return l;
+}
+const note=text=>{const p=document.createElement('p');p.textContent=text;return p};
+const facing=()=>{const a=((angle%360)+360)%360;return Math.round(a>180?a-360:a)};
+const degrees=v=>v+'°',percent=v=>Math.round(v*100)+'%';
+function dial(){const n=$('dial');if(!n||n===document.activeElement&&!whirling&&fingers.size===0&&n.matches(':active'))return;n.value=facing();n.nextSibling.textContent=degrees(facing())}
+const face_=to=>{if(changing)return;grab();const from=facing();let far=to-from;far=((far+540)%360)-180;angle=from;settle(from+far)};
+const SHEET={
+  round(){
+    if(!set.around)return[note(t('noturn'))];
+    const s=slider(t('angle'),-180,180,1,facing(),v=>{halt();grab();angle=v;scrub()},degrees,v=>settle(Math.round(v/45)*45));s.children[1].id='dial';
+    return[s,button(t(whirling?'stop':'whirl'),whirl,whirling),...[['face',0],['left',90],['back',180],['right',-90]].map(([k,a])=>button(t(k),()=>face_(a)))];
+  },
+  light(){
+    const set_=k=>v=>{look[k]=v;lights()};
+    return[slider(t('time'),0,24,.25,look.time,set_('time'),v=>`${String(Math.floor(v)%24).padStart(2,'0')}:${String(Math.round(v%1*60)).padStart(2,'0')}`),
+      slider(t('from'),-180,180,5,look.from,set_('from'),degrees),slider(t('power'),.4,1.6,.05,look.power,set_('power'),percent),
+      button(t('bloom'),()=>{look.bloom=!look.bloom;lights();bar()},look.bloom),button(t('plain'),()=>{Object.assign(look,PLAIN,{paint:look.paint,stars:look.stars});lights();bar()})];
+  },
+  scene(){
+    return[...PAINT.map((c,i)=>{const b=button('',()=>{look.paint=i;lights();bar()},look.paint===i);b.className='dot';b.style.background=css(c||[72,130,160]);b.ariaLabel=t('scene')+' '+(i+1);return b}),
+      button(t('stars'),()=>{look.stars=!look.stars;lights();bar()},look.stars),
+      slider(t('music'),0,1,.02,noise.v.on?noise.v.music:0,v=>noise.set(v),percent),note(t('fan'))];
+  },
+  video(){
+    const p=copy('idle'),now={l:set.big?'1440p':'1080p',m:'1080p',n:t('q_close'),s:'720p'}[p]+', '+(p==='l'||p!=='s'&&set.near&&!EASE[ease].thin?60:30)+' '+t('fps')+(coded&&show_?` · ${show_.size.join('×')} · ${Math.round(share_*100)}%`:'');
+    return[...WISHES.map(k=>button(t('q_'+k),()=>quality(k),wish===k)),note(t('q_tell')[wish]+' '+t('q_now')+': '+now),button(t('effects'),effects,!calm)];
+  }};
+function choices(g){
+  if(SHEET[g])return SHEET[g]();
+  const list=MENU[g].filter(can);
+  if(g==='wear'&&!MENU.wear.some(k=>k!=='full'&&hero.looks[k]))return[note(t(['Zhongli','Aventurine','AventurineWave','Argenti','BladeSP','DanHengTerra','Moze','Lighter','Wise','Lycaon','Hugo','Billy','Luocha','Seth','WiseBeach'].includes(hero.id)?'whole':'soon'))];
+  const extra=g==='game'?[button(t('luck'),()=>luck()),button(t('parade'),()=>{parade=!parade;bar()},parade)]:[];
+  return[...list.map(k=>keyed(k,button(name_(k),()=>{
+    if(k==='stand')return select(hero.id,bare()&&hero.looks.coat?'coat':'full');
+    if(k==='coat'&&bare())return select(hero.id,'sit');
+    if(hero.looks.sitcoat&&(k==='sit'&&set===hero.looks.coat||k==='coat'&&set===hero.looks.sit))return select(hero.id,'sitcoat');
+    if(coded&&KEPT.includes(k)){if(k==='hold'&&keep!==k)hand_();return pose(k)}
+    if(LOOK(k))return select(hero.id,set===hero.looks[k]?'full':k);
+    if(k==='own')return void his();
+    front().then(()=>act(k,false));
+    if(g==='game'){warm(1);const r=stage.getBoundingClientRect();if(k==='praise'){line(0);hearts(r.left+r.width/2,r.top+r.height*.22,5)}}
+  },LOOK(k)&&k!=='full'&&!POSES.includes(k)?set===hero.looks[k]:KEPT.includes(k)?keep===k:undefined))),...extra];
+}
+const tabs=()=>TABS.filter(g=>g==='wear'||g==='game'||SHEET[g]||MENU[g].some(can));
+function fetchFor(g){if(!MENU[g])return;const wear=set;bring(wear,[...(g==='wear'||g==='pose'?ways(wear):[]),...MENU[g].filter(k=>wear.clips.includes(k))])}
+function tools(){
+  if(!hero)return;
+  const close=document.body.classList.contains('near'),bare=document.body.classList.contains('bare');
+  $('tools').replaceChildren(...[['sound',noise.v.on?'sound':'mute',()=>noise.mute()],['photo','photo',photo],['video','hd',()=>{const s=document.querySelector('[data-tab=video]');if(s)s.scrollIntoView({behavior:'smooth',block:'end'});else open(shown==='video'?'':'video')}],[frozen?'play':'pause',frozen?'play':'pause',freeze],[close?'far':'near',close?'far':'near',()=>come(!close)],['reset','reset',reset],[bare?'show':'hide','eye',()=>{document.body.classList.toggle('bare');tools()}]]
+    .map(([word,pic,press])=>{const b=button('',press);b.innerHTML=icon(pic);b.title=b.ariaLabel=t(word);b.dataset.tool=pic;if(pic==='eye')b.id='eye';if(word==='play')b.setAttribute('aria-pressed',true);return b}));
+}
+function bar(){
+  document.documentElement.lang=lang;$('uid').firstChild.textContent=t('friend');$('uid').lastChild.textContent='UID '+UID;$('lang').textContent=t('lang');$('lang').ariaLabel=lang==='ru'?'English':'Русский';
+  if(!hero)return;
+  tools();
+  [...$('games').children].forEach((b,i)=>b.textContent=GAMES[games[i]][lang==='ru'?1:0]);
+  for(const b of $('roster').children)b.title=b.ariaLabel=heroes.find(h=>h.id===b.dataset.id)[lang];
+  if(document.body.classList.contains('desk')){
+    const at=$('panel').scrollTop;$('menu').replaceChildren();$('love').hidden=false;
+    $('panel').replaceChildren(...SECTIONS().map(g=>{
+      const s=document.createElement('section'),h=document.createElement('h2'),d=document.createElement('div');
+      h.innerHTML=icon(g)+t(g);d.append(...choices(g));s.append(h,d);s.dataset.tab=g;s.onpointerenter=()=>fetchFor(g);return s}),note(t('keys')));
+    $('panel').scrollTop=at;return;
+  }
+  $('panel').replaceChildren();
+  $('bar').replaceChildren(...tabs().map(g=>{const b=button('',()=>open(shown===g?'':g));b.innerHTML=icon(g)+`<span>${t(g)}</span>`;b.dataset.tab=g;b.setAttribute('aria-expanded',shown===g);return b}));
+  const list=shown?choices(shown):[];
+  $('menu').hidden=!list.length;$('love').hidden=!!list.length;
+  $('menu').replaceChildren(...list);
+}
+function reset(){Object.assign(look,PLAIN);lights();come(false);open('');thaw();if(keep){drop_();rest()}if(set!==hero.looks.full)select(hero.id);else front();bar()}
+function come(close){view(close?Math.min(2.2,Math.max(1.7,phone?his_.W/his_.w/.598:0)):1,0)}
+function open(g){
+  if(shown===g)return;shown=g;
+  if(g==='mood')come(true);   // a face is small on a whole figure
+  bar();
+  fetchFor(g);   // so the answer comes at once
+}
+const UID='783552377';   // the author plays Genshin on the European server and is glad of new friends
+$('uid').onclick=async()=>{
+  let done=false;
+  try{await navigator.clipboard.writeText(UID);done=true}
+  catch(e){   // the browsers inside other apps often forbid it
+    const box=document.createElement('textarea');box.value=UID;box.readOnly=true;box.style.cssText='position:fixed;opacity:0;font-size:16px';document.body.append(box);box.select();
+    try{done=document.execCommand('copy')}catch(e){}box.remove();
+  }
+  say(t(done?'copied':'uncopied'),done?3200:6000);
+};
+$('lang').onclick=()=>{lang=lang==='ru'?'en':'ru';store.set('lang',lang);bar()};
+// Every game has a repository of its own (one holds 1 GB), but each page shows all of them:
+// the heroes of the neighbours are fetched from the folder next door, and a tab changes the game at once.
+const PLACE='zzz';   // which game this page belongs to; the publisher fills it in
+const HOUSES={gi:'silk-and-shade-genshin',hsr:'silk-and-shade-hsr',zzz:'silk-and-shade-zzz'};
+const GAMES={gi:['Genshin','Геншин'],hsr:['Star Rail','Стар Рейл'],zzz:['ZZZ','ZZZ']};
+let game='',games=[];
+const leader=g=>{const own=heroes.filter(h=>h.game===g);return own.find(h=>h.id===store.get('hero-'+g))||own[0]};
+function group(which){
+  game=which;$('uid').hidden=which!=='gi';if(HOUSES[which])$('git').href='https://github.com/yumi809/'+HOUSES[which];
+  $('games').hidden=games.length<2;
+  $('games').replaceChildren(...games.map(g=>button(GAMES[g][lang==='ru'?1:0],()=>{if(g!==game)select(leader(g).id)},g===game)));
+  for(const b of $('roster').children)b.hidden=games.length>1&&innerHeight>560&&heroes.find(h=>h.id===b.dataset.id).game!==game;
+  $('roster').scrollTo({left:0});
+}
+async function visit(g){   // the heroes of one game, wherever this page lies
+  const base=g===PLACE?'':`../${HOUSES[g]}/`;let list;
+  for(let i=0;!list;i++)try{
+    const r=await fetch(base+'heroes.json',{cache:'no-cache'});if(!r.ok){if(r.status===404)i=9;throw 0}list=await r.json();
+  }catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,400<<i))}   // a phone on the move loses a request now and then
+  for(const h of list){h.game=g;h.icon=`${base}${h.id}/icon.jpg`;for(const l of Object.values(h.looks))if(!l.dir.startsWith('../'))l.dir=base+l.dir}
+  return list;
+}
+function welcome(list){
+  heroes=['gi','hsr','zzz'].flatMap(g=>[...heroes,...list].filter(h=>h.game===g));
+  games=Object.keys(HOUSES).filter(g=>heroes.some(h=>h.game===g));
+  $('roster').replaceChildren(...heroes.map(h=>{const b=document.createElement('button');b.dataset.id=h.id;b.title=b.ariaLabel=h[lang];b.setAttribute('aria-pressed',hero===h);b.style.backgroundImage=`url(${h.icon||h.id+'/icon.jpg'})`;b.onclick=()=>select(h.id);return b}));
+  $('roster').hidden=heroes.length<2;
+  if(hero)group(hero.game);
+}
+// His words stand under the portraits, however tall that block has become.
+new ResizeObserver(()=>document.documentElement.style.setProperty('--roster',$('top').offsetHeight+10+'px')).observe($('top'));
+function layout(){
+  setTimeout(()=>{   // the classes below move him: measured after that
+    const r=stage.getBoundingClientRect(),all=$('pad').getBoundingClientRect();his_.w=r.width/nearNow;his_.h=r.height/nearNow;his_.top=r.top-.28*his_.h*(1-nearNow)-panNow;his_.W=all.width;his_.H=all.height;look_(nearNow,panNow)});
+  $('stars').replaceChildren();lights();
+  document.body.classList.toggle('wide',innerWidth>innerHeight);
+  document.body.classList.toggle('full',innerWidth<=innerHeight*9/16);
+  const desk=innerWidth>=1000&&innerHeight>=560;if(document.body.classList.contains('desk')!==desk){document.body.classList.toggle('desk',desk);shown='';bar()}
+  // A phone taller or narrower than the clip: fill it, crop the sides.
+}
+addEventListener('resize',layout);
+document.addEventListener('visibilitychange',()=>{noise.sleep(document.hidden);if(!idle)return;if(document.hidden){letGo();halt();for(const v of [idle,...pair])v.pause();if(coded)show_.sleep();gliding++;return}look_(near,pan);if(hero&&ready_)settle(Math.round(angle/45)*45);else if(hero&&!frozen)rest()});
+
+(async()=>{
+  const wanted=decodeURIComponent(location.hash.slice(1)),first=PLACE||'gi',known=id=>heroes.some(h=>h.id===id);
+  const others=Object.keys(HOUSES).filter(g=>g!==first).map(g=>visit(g).then(welcome,()=>{}));
+  document.body.classList.toggle('wall',query.has('wall'));
+  try{welcome(await visit(first))}
+  catch{await Promise.all(others);if(!heroes.length)welcome(await (await fetch('heroes.json',{cache:'no-cache'})).json())}   // at home, before publishing: everybody in one place
+  // A link may name a hero of another game; the old address opens on whoever was seen last.
+  const saved=store.get('hero');
+  if(wanted&&!known(wanted)||!wanted&&!PLACE&&saved&&!known(saved))await Promise.all(others);
+  await film_;layout();
+  select(known(wanted)?wanted:known(saved)&&(!PLACE||heroes.find(h=>h.id===saved).game===PLACE)?saved:leader(first)?.id||heroes[0].id);
+})().catch(()=>say(t('fail')));
+
+// How many people came: one tiny picture asked from the visit counter. No cookies and no foreign script;
+// only the public page is counted, and nothing happens if it is blocked.
+if(location.hostname==='yumi809.github.io'&&!query.has('wall'))
+  new Image().src='https://silk-and-shade.goatcounter.com/count?'+new URLSearchParams({p:location.pathname,t:document.title,r:document.referrer,s:[screen.width,screen.height,devicePixelRatio].join(),rnd:Math.random().toString(36).slice(2)});
+</script>
+</body>
+</html>
